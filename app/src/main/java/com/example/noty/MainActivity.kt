@@ -6,17 +6,26 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModelProvider
 import com.example.noty.repository.NotyRepository
 import com.example.noty.roomdb.Noty
 import com.example.noty.roomdb.NotyDb
+import com.example.noty.screens.NewNotyAlertDialogue
 import com.example.noty.screens.NotyList
 import com.example.noty.ui.theme.NotyTheme
 import com.example.noty.viewmodel.NotyViewModel
@@ -45,10 +54,14 @@ class MainActivity : ComponentActivity() {
             this,
             viewModelFactory
         )[NotyViewModel::class.java]
-        notyViewModel.insert(noty)
+//        notyViewModel.insert(noty)
         setContent {
             NotyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize())
+                Scaffold(modifier = Modifier.fillMaxSize(),
+                    floatingActionButton = {
+                        FAB(viewModel = notyViewModel)
+                    }
+                    )
                 { innerPadding ->
                     //                    display  all notes
                     val notes by notyViewModel
@@ -56,6 +69,28 @@ class MainActivity : ComponentActivity() {
                     NotyList(modifier = Modifier.padding(innerPadding), notes)
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun FAB(viewModel: NotyViewModel){
+    var showDialogue by remember {
+        mutableStateOf(false)
+    }
+    FloatingActionButton(onClick = {
+
+    }) {
+        NewNotyAlertDialogue(viewModel,showDialogue = showDialogue, onDismiss = {
+            showDialogue = false
+        })
+        IconButton(onClick = {
+            showDialogue = true
+        }) {
+            Icon(
+                imageVector = Icons.Filled.Add,
+                contentDescription = "Floating  Add Action  Button"
+            )
         }
     }
 }
